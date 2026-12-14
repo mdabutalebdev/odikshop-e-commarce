@@ -7,52 +7,47 @@ use App\Models\SiteSetting;
 class PageController extends Controller
 {
     /**
+     * Static page slugs and titles shared by PageController and SitemapService.
+     */
+    public const PAGE_TITLES = [
+        'about' => 'About Us',
+        'terms' => 'Terms & Conditions',
+        'privacy' => 'Privacy Policy',
+        'refund-policy' => 'Return & Refund Policy',
+        'how-to-order' => 'How to Order',
+        'shipping' => 'Shipping & Delivery',
+        'faq' => 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)',
+    ];
+
+    /**
      * Static informational pages shown from the footer. Content is simple HTML
      * so the shop owner gets ready-made policy pages out of the box.
      */
     public function show(string $slug)
     {
+        abort_unless(isset(self::PAGE_TITLES[$slug]), 404);
+
         $s = SiteSetting::getAll();
         $name = $s['site_name'] ?? 'ODHIK SHOP';
         $phone = $s['phone'] ?? '';
         $email = $s['email'] ?? '';
         $address = $s['address'] ?? '';
 
-        $pages = [
-            'about' => [
-                'title' => 'About Us',
-                'body' => "<p><strong>{$name} E-commerce BD</strong> is a trusted online shopping platform in Bangladesh, offering genuine products at honest prices with fast home delivery and Cash on Delivery across the country.</p><p>Our mission is to make online shopping simple, safe and affordable for every customer. From electronics and gadgets to home, kitchen, fashion and baby care — we bring you a wide range of quality products, all in one place.</p><p>We are committed to 100% original products, secure checkout, and friendly customer support 7 days a week.</p>",
-            ],
-            'terms' => [
-                'title' => 'Terms & Conditions',
-                'body' => '<p>By using this website and placing an order, you agree to the following terms:</p><ul class="list-disc pl-5 space-y-1"><li>All prices are in Bangladeshi Taka (BDT) and inclusive of applicable charges unless stated otherwise.</li><li>Orders are confirmed after we verify your contact number.</li><li>Product images are for illustration; slight variations may occur.</li><li>We reserve the right to cancel any order in case of pricing errors or stock unavailability.</li><li>Delivery time may vary based on your location and product availability.</li></ul>',
-            ],
-            'privacy' => [
-                'title' => 'Privacy Policy',
-                'body' => '<p>Your privacy is important to us. We only collect the information needed to process and deliver your orders — such as your name, phone number and address.</p><ul class="list-disc pl-5 space-y-1"><li>We never sell or share your personal data with third parties for marketing.</li><li>Your information is used only for order processing, delivery and support.</li><li>We take reasonable measures to keep your data secure.</li></ul>',
-            ],
-            'refund-policy' => [
-                'title' => 'Return & Refund Policy',
-                'body' => '<p>We want you to shop with confidence.</p><ul class="list-disc pl-5 space-y-1"><li><strong>Easy 3-day return</strong> on eligible products if they are damaged, defective or incorrect.</li><li>To request a return, contact us within 3 days of receiving your order with your order number.</li><li>Refunds or exchanges are processed after the returned item is received and inspected.</li><li>Products must be unused and in original packaging.</li><li>Return shipping cost is shared 50/50 between the customer and ODHIK SHOP.</li></ul>',
-            ],
-            'how-to-order' => [
-                'title' => 'How to Order',
-                'body' => '<ol class="list-decimal pl-5 space-y-1"><li>Browse products and open the one you like.</li><li>Click <strong>Order Now</strong> for instant checkout, or <strong>Add to Cart</strong> to buy multiple items.</li><li>Fill in your name, mobile number and delivery address.</li><li>Choose your delivery area and payment method (Cash on Delivery available).</li><li>Click <strong>Place Order</strong> — we will call you to confirm!</li></ol>',
-            ],
-            'shipping' => [
-                'title' => 'Shipping & Delivery',
-                'body' => '<p>We deliver all over Bangladesh.</p><ul class="list-disc pl-5 space-y-1"><li><strong>Inside Dhaka:</strong> usually 1–2 working days.</li><li><strong>Outside Dhaka:</strong> usually 2–3 working days.</li><li>Delivery charges are shown at checkout based on your area.</li><li><strong>Cash on Delivery</strong> is available nationwide.</li></ul>',
-            ],
-            'faq' => [
-                'title' => 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)',
-                'body' => self::faqBody(),
-            ],
+        $bodies = [
+            'about' => "<p><strong>{$name} E-commerce BD</strong> is a trusted online shopping platform in Bangladesh, offering genuine products at honest prices with fast home delivery and Cash on Delivery across the country.</p><p>Our mission is to make online shopping simple, safe and affordable for every customer. From electronics and gadgets to home, kitchen, fashion and baby care — we bring you a wide range of quality products, all in one place.</p><p>We are committed to 100% original products, secure checkout, and friendly customer support 7 days a week.</p>",
+            'terms' => '<p>By using this website and placing an order, you agree to the following terms:</p><ul class="list-disc pl-5 space-y-1"><li>All prices are in Bangladeshi Taka (BDT) and inclusive of applicable charges unless stated otherwise.</li><li>Orders are confirmed after we verify your contact number.</li><li>Product images are for illustration; slight variations may occur.</li><li>We reserve the right to cancel any order in case of pricing errors or stock unavailability.</li><li>Delivery time may vary based on your location and product availability.</li></ul>',
+            'privacy' => '<p>Your privacy is important to us. We only collect the information needed to process and deliver your orders — such as your name, phone number and address.</p><ul class="list-disc pl-5 space-y-1"><li>We never sell or share your personal data with third parties for marketing.</li><li>Your information is used only for order processing, delivery and support.</li><li>We take reasonable measures to keep your data secure.</li></ul>',
+            'refund-policy' => '<p>We want you to shop with confidence.</p><ul class="list-disc pl-5 space-y-1"><li><strong>Easy 3-day return</strong> on eligible products if they are damaged, defective or incorrect.</li><li>To request a return, contact us within 3 days of receiving your order with your order number.</li><li>Refunds or exchanges are processed after the returned item is received and inspected.</li><li>Products must be unused and in original packaging.</li><li>Return shipping cost is shared 50/50 between the customer and ODHIK SHOP.</li></ul>',
+            'how-to-order' => '<ol class="list-decimal pl-5 space-y-1"><li>Browse products and open the one you like.</li><li>Click <strong>Order Now</strong> for instant checkout, or <strong>Add to Cart</strong> to buy multiple items.</li><li>Fill in your name, mobile number and delivery address.</li><li>Choose your delivery area and payment method (Cash on Delivery available).</li><li>Click <strong>Place Order</strong> — we will call you to confirm!</li></ol>',
+            'shipping' => '<p>We deliver all over Bangladesh.</p><ul class="list-disc pl-5 space-y-1"><li><strong>Inside Dhaka:</strong> usually 1–2 working days.</li><li><strong>Outside Dhaka:</strong> usually 2–3 working days.</li><li>Delivery charges are shown at checkout based on your area.</li><li><strong>Cash on Delivery</strong> is available nationwide.</li></ul>',
+            'faq' => self::faqBody(),
         ];
 
-        abort_unless(isset($pages[$slug]), 404);
-
-        $page = $pages[$slug];
-        $page['contact'] = compact('phone', 'email', 'address');
+        $page = [
+            'title' => self::PAGE_TITLES[$slug],
+            'body' => $bodies[$slug],
+            'contact' => compact('phone', 'email', 'address'),
+        ];
 
         return view('page', ['page' => $page]);
     }

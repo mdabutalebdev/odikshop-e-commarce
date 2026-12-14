@@ -12,6 +12,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SteadfastWebhookController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,20 @@ Route::get('/lang/{locale}', function ($locale) {
 Route::get('/track', [OrderTrackingController::class, 'index'])->name('track');
 Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 Route::get('/page/{slug}', [PageController::class, 'show'])->name('page');
+
+/*
+|--------------------------------------------------------------------------
+| Sitemap & Robots
+|--------------------------------------------------------------------------
+*/
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap.index');
+Route::get('/sitemap-pages.xml', [SitemapController::class, 'pages'])->name('sitemap.pages');
+Route::get('/sitemap-categories.xml', [SitemapController::class, 'categories'])->name('sitemap.categories');
+Route::get('/sitemap-products.xml', [SitemapController::class, 'products'])->name('sitemap.products');
+Route::get('/sitemap-products-{page}.xml', [SitemapController::class, 'products'])
+    ->whereNumber('page')
+    ->name('sitemap.products.page');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots.txt');
 
 // Steadfast delivery-status callback. Public by necessity; the payload is only
 // trusted after its HMAC signature is verified against the webhook token.

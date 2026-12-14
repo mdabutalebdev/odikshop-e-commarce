@@ -3,8 +3,11 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\SiteSetting;
 use App\Services\Cart;
+use App\Services\SitemapService;
 use App\Services\SteadfastService;
 use App\Services\Tracking\MetaConversionsApi;
 use App\Services\Tracking\Pixel;
@@ -56,5 +59,11 @@ class AppServiceProvider extends ServiceProvider
         View::composer('partials.footer', function ($view) {
             $view->with('settings', SiteSetting::getAll());
         });
+
+        // Keep XML sitemaps fresh whenever catalog items change.
+        foreach ([Product::class, ProductImage::class, Category::class] as $model) {
+            $model::saved(fn () => SitemapService::clearCache());
+            $model::deleted(fn () => SitemapService::clearCache());
+        }
     }
 }
